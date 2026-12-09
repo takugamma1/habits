@@ -1,0 +1,105 @@
+{% doc %}
+  @prompt
+    i need scrolling button 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-scroll-button-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    text-align: {{ block.settings.alignment }};
+  }
+
+  .ai-scroll-button-{{ ai_gen_id }}__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 22px;
+    border-radius: 14px;
+    background: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text_color }};
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    border: 1px solid {{ block.settings.button_background }};
+    cursor: pointer;
+  }
+
+  .ai-scroll-button-{{ ai_gen_id }}__link:hover {
+    background: {{ block.settings.button_hover_background }};
+    border-color: {{ block.settings.button_hover_background }};
+    color: {{ block.settings.button_text_color }};
+  }
+
+  .ai-scroll-button-{{ ai_gen_id }}__link:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .ai-scroll-button-{{ ai_gen_id }}__icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+  }
+{% endstyle %}
+
+<scroll-button-{{ ai_gen_id }} class="ai-scroll-button-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <a class="ai-scroll-button-{{ ai_gen_id }}__link" href="{{ block.settings.target_id | prepend: '#' | escape }}" data-scroll-target="{{ block.settings.target_id | escape }}">
+    <span>{{ block.settings.label | escape }}</span>
+    <svg class="ai-scroll-button-{{ ai_gen_id }}__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path d="M12 4v15m-7-7 7 7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </a>
+</scroll-button-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    const elementName = 'scroll-button-{{ ai_gen_id }}';
+    if (customElements.get(elementName)) return;
+
+    class ScrollButton extends HTMLElement {
+      connectedCallback() {
+        this.link = this.querySelector('.ai-scroll-button-{{ ai_gen_id }}__link');
+        if (!this.link) return;
+        this.onClick = (event) => {
+          const targetId = this.link.getAttribute('data-scroll-target');
+          const target = document.getElementById(targetId);
+          if (!target) return;
+          event.preventDefault();
+          target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+          if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+        };
+        this.link.addEventListener('click', this.onClick);
+      }
+
+      disconnectedCallback() {
+        if (this.link && this.onClick) this.link.removeEventListener('click', this.onClick);
+      }
+    }
+
+    customElements.define(elementName, ScrollButton);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Scrolling button",
+  "settings": [
+    { "type": "text", "id": "label", "label": "Button label", "default": "Scroll to section" },
+    { "type": "text", "id": "target_id", "label": "Target element ID", "default": "contact" },
+    { "type": "select", "id": "alignment", "label": "Alignment", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "right", "label": "Right" }], "default": "center" },
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "color", "id": "button_background", "label": "Background", "default": "#DD5934" },
+    { "type": "color", "id": "button_hover_background", "label": "Hover background", "default": "#B83F22" },
+    { "type": "color", "id": "button_text_color", "label": "Text color", "default": "#FFFFFF" }
+  ],
+  "presets": [{ "name": "Scrolling button" }],
+  "tag": null,
+  "class": "scrolling-button-block"
+}
+{% endschema %}
