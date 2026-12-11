@@ -19,6 +19,18 @@
   </div>
 </div>
 
+{%- if template.name == 'page' and template.suffix == blank -%}
+  {% style %}
+    /* The floating menu bar (.habits-bubble in header.liquid) is fixed over the
+       top ~70px of the page. When this section opens a plain page, keep its
+       title clear of the bar on every screen size: the theme scales the top
+       padding down to 70% below 990px, which left only ~8px on phones. */
+    main > #shopify-section-{{ section.id }}:first-child .section-content-wrapper {
+      padding-block-start: max(calc(var(--padding-block-start) + var(--section-top-offset, 0px)), 96px);
+    }
+  {% endstyle %}
+{%- endif -%}
+
 {% schema %}
 {
   "name": "t:names.page",
