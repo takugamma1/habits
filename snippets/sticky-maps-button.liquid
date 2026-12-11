@@ -1,72 +1,160 @@
 {%- comment -%}
-  Sticky "navigate to us" button — a floating pill that opens Google Maps
-  directions to the restaurant. Configured under Theme settings → "Sticky
-  navigation button". Renders nothing until a Maps link is set.
+  Sticky floating buttons — a small stack pinned to a bottom corner of every
+  page. Top to bottom:
 
-  Tip for the link: https://www.google.com/maps/dir/?api=1&destination=<address>
+  1. EU co-funding banner ("Съфинансирано от Европейския съюз") — links to the
+     EU project page. Configured under Theme settings → "EU funding button".
+  2. "Navigate to us" pill — opens Google Maps directions to the restaurant.
+     Configured under Theme settings → "Sticky navigation button". Renders
+     nothing until a Maps link is set.
+
+  Each button is optional; whichever are shown stack in the corner picked
+  under "Sticky navigation button" → Position.
+
+  Tip for the Maps link: https://www.google.com/maps/dir/?api=1&destination=<address>
   opens turn-by-turn navigation straight to the destination on mobile.
 {%- endcomment -%}
 
-{%- if settings.maps_button_enabled and settings.maps_button_url != blank -%}
-  {%- unless settings.maps_button_hide_on_menu and template contains 'page.menu' -%}
-    <a
-      class="sticky-maps-button sticky-maps-button--{{ settings.maps_button_position | default: 'left' }}"
-      href="{{ settings.maps_button_url }}"
-      target="_blank"
-      rel="noopener"
-      aria-label="{{ settings.maps_button_label | default: 'Навигация' }}"
-    >
-      <svg class="sticky-maps-button__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
-      </svg>
-      <span class="sticky-maps-button__label">{{ settings.maps_button_label | default: 'Навигация' }}</span>
-    </a>
+{%- liquid
+  assign on_menu_page = false
+  if template contains 'page.menu'
+    assign on_menu_page = true
+  endif
 
-    {% style %}
+  assign show_maps_button = false
+  if settings.maps_button_enabled and settings.maps_button_url != blank
+    assign show_maps_button = true
+  endif
+  if settings.maps_button_hide_on_menu and on_menu_page
+    assign show_maps_button = false
+  endif
+
+  assign show_eu_button = settings.eu_button_enabled
+  if settings.eu_button_hide_on_menu and on_menu_page
+    assign show_eu_button = false
+  endif
+
+  assign eu_button_url = settings.eu_button_url | default: '/pages/съфинсирано-от-европейски-съюз-bg16rfpr001-1-012-2343'
+  assign eu_button_height = settings.eu_button_height | default: 44
+  assign eu_button_height_mobile = eu_button_height | times: 0.86 | round
+-%}
+
+{%- if show_eu_button or show_maps_button -%}
+  <div class="sticky-buttons sticky-buttons--{{ settings.maps_button_position | default: 'left' }}">
+    {%- if show_eu_button -%}
+      <a class="sticky-eu-button" href="{{ eu_button_url }}">
+        <img
+          class="sticky-eu-button__image"
+          src="{{ 'eu-cofunded-banner.jpg' | asset_url }}"
+          alt="Съфинансирано от Европейския съюз"
+          width="719"
+          height="162"
+        >
+      </a>
+    {%- endif -%}
+
+    {%- if show_maps_button -%}
+      <a
+        class="sticky-maps-button sticky-maps-button--{{ settings.maps_button_position | default: 'left' }}"
+        href="{{ settings.maps_button_url }}"
+        target="_blank"
+        rel="noopener"
+        aria-label="{{ settings.maps_button_label | default: 'Навигация' }}"
+      >
+        <svg class="sticky-maps-button__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+        </svg>
+        <span class="sticky-maps-button__label">{{ settings.maps_button_label | default: 'Навигация' }}</span>
+      </a>
+    {%- endif -%}
+  </div>
+
+  {% style %}
+    .sticky-buttons {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      z-index: 900;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      /* Only the buttons themselves catch clicks, not the gap between them. */
+      pointer-events: none;
+    }
+
+    .sticky-buttons > * {
+      pointer-events: auto;
+    }
+
+    .sticky-buttons--left {
+      left: calc(16px + env(safe-area-inset-left, 0px));
+      align-items: flex-start;
+    }
+
+    .sticky-buttons--right {
+      right: calc(16px + env(safe-area-inset-right, 0px));
+      align-items: flex-end;
+    }
+
+    .sticky-eu-button {
+      display: block;
+      padding: 6px;
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sticky-eu-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .sticky-eu-button__image {
+      width: auto;
+      max-width: none;
+      height: {{ eu_button_height }}px;
+    }
+
+    .sticky-maps-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: {{ settings.maps_button_bg | default: '#024b40' }};
+      color: {{ settings.maps_button_color | default: '#ffffff' }};
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sticky-maps-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      color: {{ settings.maps_button_color | default: '#ffffff' }};
+    }
+
+    .sticky-maps-button__icon {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
+
+    @media (max-width: 749px) {
+      .sticky-eu-button {
+        padding: 5px;
+      }
+
+      .sticky-eu-button__image {
+        height: {{ eu_button_height_mobile }}px;
+      }
+
       .sticky-maps-button {
-        position: fixed;
-        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-        z-index: 900;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 12px 18px;
-        border-radius: 999px;
-        background: {{ settings.maps_button_bg | default: '#024b40' }};
-        color: {{ settings.maps_button_color | default: '#ffffff' }};
-        font-size: 15px;
-        font-weight: 600;
-        line-height: 1;
-        text-decoration: none;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        padding: 12px 14px;
       }
-
-      .sticky-maps-button--left {
-        left: calc(16px + env(safe-area-inset-left, 0px));
-      }
-
-      .sticky-maps-button--right {
-        right: calc(16px + env(safe-area-inset-right, 0px));
-      }
-
-      .sticky-maps-button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-        color: {{ settings.maps_button_color | default: '#ffffff' }};
-      }
-
-      .sticky-maps-button__icon {
-        width: 18px;
-        height: 18px;
-        flex: none;
-      }
-
-      @media (max-width: 749px) {
-        .sticky-maps-button {
-          padding: 12px 14px;
-        }
-      }
-    {% endstyle %}
-  {%- endunless -%}
+    }
+  {% endstyle %}
 {%- endif -%}

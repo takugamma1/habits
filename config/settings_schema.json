@@ -2367,5 +2367,41 @@
         "default": "#ffffff"
       }
     ]
+  },
+  {
+    "name": "EU funding button",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "eu_button_enabled",
+        "label": "Show EU co-funding button",
+        "info": "Floating \"Съфинансирано от Европейския съюз\" banner, stacked above the sticky navigation button in the same corner.",
+        "default": true
+      },
+      {
+        "type": "url",
+        "id": "eu_button_url",
+        "label": "Link",
+        "info": "Leave empty to open the EU project page (BG16RFPR001-1.012-2343)."
+      },
+      {
+        "type": "range",
+        "id": "eu_button_height",
+        "label": "Banner height",
+        "info": "Desktop size. The banner is slightly smaller on mobile.",
+        "min": 32,
+        "max": 64,
+        "step": 2,
+        "unit": "px",
+        "default": 44
+      },
+      {
+        "type": "checkbox",
+        "id": "eu_button_hide_on_menu",
+        "label": "Hide on the menu page",
+        "info": "The menu page has its own floating cart controls.",
+        "default": true
+      }
+    ]
   }
 ]
